@@ -61,3 +61,25 @@ Compose pulls prebuilt images from GHCR each image already contains the compiled
 
 **Why does Order use catalog rather than localhost?**
 Inside the Order container localhost is the Order container Compose puts both containers on a shared network where the service name "catalog" resolves to the Catalog container
+
+## Testing - Lab 9
+
+**Running the tests**  
+In IntelliJ, run ProductServiceTest and ProductControllerTest using the green gutter icon beside each class name. To run the full test suite, open the Maven tool window and run Lifecycle > test. Stop the Catalog service first so the existing context test can use the H2 database file.
+
+The Catalog server and H2 do not need to be running for ProductServiceTest or ProductControllerTest.
+
+**1. What is the difference between @Mock and @MockitoBean?**  
+@Mock creates a plain Mockito mock without starting Spring. @MockitoBean adds a mock to the Spring application context in place of the real bean, so the controller uses it
+
+**2. Why does ProductServiceTest mock two repositories?**  
+ProductService depends on both. ProductRepo finds and saves products and CatagoryRepo looks up categories. Mocking both lets the service be tested without a database
+
+**3. Why would an HTTP 200 assertion alone be insufficient for the minimum-price endpoint?**  
+A 200 only shows the request succeeded. The response could still be empty or contain the wrong data, so the test also checks the JSON and verifies the service was called with the right price
+
+**4. Why does the unknown-category test verify that save() is never called?**  
+Throwing an error is not enough on its own. The test also needs to prove that no product with an invalid category was saved
+
+**5. Would these tests detect an incorrect JPQL JOIN in ProductRepository? What type of test would be needed?**  
+No. The repositories and service are mocked so the queries never run. A JPA integration test such as @DataJpaTest with a test database would be needed. In my project the category JOIN query is in CatagoryRepo
